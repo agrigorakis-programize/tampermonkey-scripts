@@ -36,19 +36,15 @@
                     match = normalizedHash.match(regex);
                 }
                 else {
-                    if(route.exact) {
-                        // Exact match
-                        if (normalizedHash === route.match) {
-                            match = [normalizedHash];
-                        }
-                    }
-                    else {
-                        // Includes match
-                        (normalizedHash.includes(route.match));
-                        match = [normalizedHash];
-                    }
-                }
-
+				    if (route.exact) {
+				        if (normalizedHash === route.match) {
+				            match = [normalizedHash];
+				        }
+				    } else if (normalizedHash.includes(route.match)) {
+				        match = [normalizedHash];
+				    }
+				}
+				
                 if(!match) {
                    // Skip
                     return
