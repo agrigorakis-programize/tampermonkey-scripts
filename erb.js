@@ -5,6 +5,8 @@
     MITOS.erb = MITOS.erb || {};
     MITOS.erb.toolbar = MITOS.erb.toolbar || {};
 
+    let dealSearchDetailsObserver = null;
+    
     /*** HTML ***/
     function taskToolbarHTML() {
         return `
@@ -705,17 +707,30 @@
         }
     
         processCards();
-    
-        const observer = new MutationObserver(() => {
+
+        // Disconnect any previous observer.
+        dealSearchDetailsObserver?.disconnect();
+        
+        // Observe search result changes.
+        dealSearchDetailsObserver = new MutationObserver(() => {
             processCards();
         });
-    
-        observer.observe(document.body, {
+        
+        dealSearchDetailsObserver.observe(document.body, {
             childList: true,
             subtree: true
         });
     
         MITOS.log.info("ERB Toolbar | Deal Search Details initialized");
+    };
+
+    MITOS.erb.toolbar.removeDealSearchDetailsObserver = function() {
+        if (dealSearchDetailsObserver) {
+            dealSearchDetailsObserver.disconnect();
+            dealSearchDetailsObserver = null;
+    
+            MITOS.log.info("ERB Toolbar | Deal Search Details observer disconnected");
+        }
     };
 
     MITOS.log.ping("erb.js");
