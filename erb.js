@@ -635,7 +635,7 @@
 
 
     /*** Methods ***/
-    MITOS.admin.addErbElevateBtn = function renderErbElevateBtn() {
+    MITOS.erb.addErbElevateBtn = function renderErbElevateBtn() {
         MITOS.log.info("ERB Toolbar | Adding Elevation Button . . .");
     
         if (MITOS.dom.elementExists("#mitos-erb-elevation")) {
