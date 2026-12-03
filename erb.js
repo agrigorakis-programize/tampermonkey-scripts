@@ -8,6 +8,18 @@
     let dealSearchDetailsObserver = null;
     
     /*** HTML ***/
+    function erbElevationBtnHTML() {
+        return `
+            <li class="dropdown nav-profile divided-right" uib-dropdown>
+                <a href="#" class="dropdown-toggle" title="Elevate">
+                    <span>
+                        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+                    </span>
+                </a>
+            </li>
+        `;
+    }
+    
     function taskToolbarHTML() {
         return `
         <div id="mitos-admin-tasks-search" class="row">
@@ -294,6 +306,35 @@
     }
 
     /*** Events ***/
+    function erbElevationBtnEvents() {
+        const button = document.querySelector("#mitos-erb-elevation");
+    
+        if (!button || button.dataset.eventsBound) {
+            return;
+        }
+    
+        button.dataset.eventsBound = "true";
+        
+        button.addEventListener("click", async event => {
+            event.preventDefault();
+            event.stopPropagation();
+        
+            try {
+                const config = MITOS.config.envConfig;
+                const token = await MITOS.api.oAuth(config.authURL, config.username, config.password);
+        
+                localStorage.setItem("ls.token", JSON.stringify(token));
+        
+                MITOS.log.info("ERB elevation successful");
+        
+                window.location.reload();
+            } 
+            catch (error) {
+                MITOS.log.error("ERB elevation failed: " + error.message);
+            }
+        });
+    }
+    
     function taskToolbarEvents() {
         const tasksFilter = document.querySelector(`a[ng-click="$ctrl.type='filter'"]`);
         const tasksSearchInput = document.querySelector('#mitos-admin-tasks-input');
@@ -594,6 +635,30 @@
 
 
     /*** Methods ***/
+    MITOS.admin.addErbElevateBtn = function renderErbElevateBtn() {
+        MITOS.log.info("ERB Toolbar | Adding Elevation Button . . .");
+    
+        if (MITOS.dom.elementExists("#mitos-erb-elevation")) {
+            MITOS.log.info("ERB elevation button is already available");
+            return;
+        }
+    
+        // Inject CSS
+    
+        const versionDropdown = document.querySelector('span[uib-popover="Version"]')?.closest('li.dropdown');
+    
+        if (!versionDropdown) {
+            MITOS.log.warn("Native ERB toolbar element (ul) not found");
+            return;
+        }
+    
+        // Inject HTML
+        versionDropdown.insertAdjacentHTML("afterend", erbElevationBtnHTML());
+    
+        // Events
+        MITOS.dom.observer.element("#mitos-erb-elevation", erbElevationBtnEvents);
+    };
+    
     MITOS.erb.toolbar.addTaskFilter = function renderTaskFilter() {
         MITOS.log.info("ERB Toolbar | Adding Task Filter . . .");
 
